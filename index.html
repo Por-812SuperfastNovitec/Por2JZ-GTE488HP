@@ -394,7 +394,7 @@
 
 <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyB7Y8PdUjb0PxdQcHJsUH6fAtbKGGGxYOc&libraries=places&callback=initGoogleMaps" async defer></script>
 <script>
-    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw0fY5E0CUIhl45zp7I6DF9_zPDZZc3a9V4WrGks1MrGSzESbWLjBY5GXSdiHPnQ6TJGw/exec';
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyL2yUvmXdgDpBItp0qkmZRplozAPLOtLjSAzJMsaq6ZIl53MCXN9g4h4_D4gZGncB_9g/exec';
     const LANTRO_LOCATION = "Lantro (Thailand) Co., Ltd";
     const RATE_PER_KM = 4;
     let tollCounter = 0;
@@ -690,7 +690,6 @@
         let logs = JSON.parse(localStorage.getItem('lantro_logs_v4') || '[]');
         const idx = editId ? logs.findIndex(r => r.id == editId) : -1;
         if (idx > -1) {
-            // ตอนแก้ไข ให้คงวันหยุดชดเชยเดิมไว้
             recordPayload.compOffDate = logs[idx].compOffDate || '-';
             recordPayload.compRemark = logs[idx].compRemark || '-';
             logs[idx] = { ...logs[idx], ...recordPayload };
@@ -737,7 +736,6 @@
 
         target.isCompanyHoliday = (target.isCompanyHoliday === false) ? true : false;
         localStorage.setItem('lantro_logs_v4', JSON.stringify(logs));
-        // เก็บสถานะนี้แยกไว้ เพราะ Sheet ไม่มีคอลัมน์นี้ (กันถูกรีเซ็ตทุกครั้งที่ซิงค์)
         const flags = getFlags();
         flags[target.id] = target.isCompanyHoliday;
         localStorage.setItem(FLAGS_KEY, JSON.stringify(flags));
@@ -894,7 +892,6 @@
                     const logDate = normalizeDate(r.date);
                     const compDate = normalizeDate(r.compOffDate);
 
-                    // แสดงรายการออก Site ทุกวัน (แยกสีระหว่างวันธรรมดา กับ วันหยุด)
                     if (logDate === dateStr) {
                         const isHoli = isHolidayOrWeekend(dateStr);
                         const tagClass = isHoli ? 'event-work' : 'event-weekday';
@@ -905,7 +902,6 @@
                         }
                     }
 
-                    // แสดงแท็กวันที่หยุดชดเชย
                     if (compDate === dateStr) {
                         cellHtml += `<div class="event-tag event-comp" title="หยุดชดเชยของ: ${r.projectName}">🏖️ หยุดชดเชย (${r.projectName})</div>`;
                     }
@@ -917,7 +913,6 @@
             wrapper.appendChild(grid);
         }
 
-        // ตารางด้านล่างยังคงสรุปเฉพาะรายการที่ไปทำในวันหยุดเพื่อจัดการวันหยุดชดเชย
         const tbody = document.querySelector('#compOffTable tbody');
         tbody.innerHTML = '';
         
@@ -1123,3 +1118,27 @@
 </script>
 </body>
 </html>
+```[cite: 2]
+
+### วิธีนำไปใช้ต่อ (GitHub และ Google Apps Script)
+
+<Steps>
+  <Step subtitle="1 นาที" title="บันทึกโค้ดด้านบนเป็นไฟล์ HTML">
+    คัดลอกโค้ด HTML ด้านบนไปวางทับไฟล์ `index.html` ในเครื่องของคุณ แล้วกด **Save** (เข้ารหัสแบบ UTF-8)[cite: 2]
+    *Verification:* เปิดไฟล์ด้วย Browser ได้ตามปกติและค่า `GOOGLE_SCRIPT_URL` ชี้ไปที่ URL ที่ลงท้ายด้วย `/exec` ตัวใหม่แล้ว
+  </Step>
+  <Step subtitle="2 นาที" title="อัปโหลดขึ้น GitHub">
+    เปิดหน้า Repository บน GitHub คลิก **Add file > Upload files** ลากไฟล์ `index.html` ที่อัปเดตแล้วไปวางทับไฟล์เดิม แล้วกด **Commit changes** (ถ้าใช้ GitHub Pages ให้รอ 1-2 นาทีเพื่อให้เว็บอัปเดต)
+    *Verification:* เปิดหน้าเว็บจากลิงก์ GitHub Pages แล้วกด **Ctrl+F5** เพื่อล้าง Cache ของหน้าเว็บ
+  </Step>
+  <Step subtitle="2 นาที" title="ยืนยันการ Deploy ใน Google Apps Script">
+    ในหน้า Google Apps Script ที่ผูกกับ Google Sheet ให้แน่ใจว่าวางโค้ดจาก `googlesheet.txt` แล้วกด **Deploy > Manage deployments > Edit > New version > Deploy** (ตั้งค่า Execute as: **Me**, Who has access: **Anyone**) จากนั้นลองกดปุ่ม **🔄 ซิงค์ข้อมูลสด** บนหน้าเว็บ[cite: 1, 2, 3]
+    *Verification:* แถบแจ้งเตือนสีแดงด้านบนหายไปและข้อมูลจาก Google Sheet แสดงผลบนปฏิทินและตาราง[cite: 1, 2]
+  </Step>
+</Steps>
+
+<ElicitationsGroup message="ต้องการให้ช่วยตรวจจุดไหนต่อครับ:">
+  <Elicitation label="อัปโหลด GitHub แล้วหน้าไม่เปลี่ยน" query="ผมอัปโหลดไฟล์ขึ้น GitHub แล้วแต่หน้าเว็บยังแสดงผลเหมือนเดิม ต้องเช็กตรงไหนครับ"/>
+  <Elicitation label="ยังขึ้นแถบแจ้งเตือนสีแดง" query="ผมอัปเดต URL และ Deploy New version แล้ว แต่หน้าเว็บยังขึ้นแถบแจ้งเตือนสีแดงอยู่ครับ"/>
+  <Elicitation label="อยากได้ไฟล์ .html ดาวน์โหลดตรง" query="สร้างเป็นไฟล์ index.html ให้ดาวน์โหลดหรือคัดลอกแยกส่วนเฉพาะจุดที่แก้ให้หน่อยครับ"/>
+</ElicitationsGroup>
