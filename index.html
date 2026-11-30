@@ -518,15 +518,23 @@
             const data = await response.json();
             if (data && data.error) { console.error('Apps Script error:', data.error); showSyncWarning('Apps Script แจ้ง error: ' + data.error); renderApp(); return; }
             if (Array.isArray(data)) {
-                const badFormat = data.length > 0 && data.some(r => !/^\d{4}-\d{2}-\d{2}/.test(String(r.date)));
-                if (badFormat) {
+                const okDate = r => /^\d{4}-\d{2}-\d{2}/.test(String(r.date));
+                const goodRows = data.filter(okDate);
+                const badRows = data.filter(r => !okDate(r));
+                if (data.length > 0 && goodRows.length === 0) {
                     showSyncWarning('Script ที่เชื่อมอยู่ยังส่งข้อมูลแบบเก่า (คอลัมน์เพี้ยน) → ต้อง Deploy โค้ด v2 เป็น New version หรือตรวจ URL');
                     renderApp();
                     return;
                 }
-                showSyncWarning('');
+                if (badRows.length) {
+                    const b = badRows[0];
+                    showSyncWarning('ข้าม ' + badRows.length + ' แถวที่วันที่ใน Sheet ผิดรูปแบบ (ตัวอย่าง: "' + String(b.date).slice(0, 30) + '" / โครงการ: "' + String(b.projectName).slice(0, 30) + '") — เช็กแถวท้ายๆ ของ Sheet');
+                    console.warn('แถวที่ถูกข้าม:', badRows);
+                } else {
+                    showSyncWarning('');
+                }
                 const flags = getFlags();
-                const normalizedData = data.map(item => ({
+                const normalizedData = goodRows.map(item => ({
                     ...item,
                     date: normalizeDate(item.date),
                     compOffDate: normalizeDate(item.compOffDate) || '-',
