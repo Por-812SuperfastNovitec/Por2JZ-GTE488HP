@@ -516,8 +516,15 @@
         try {
             const response = await fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now());
             const data = await response.json();
-            if (data && data.error) { console.error('Apps Script error:', data.error); renderApp(); return; }
+            if (data && data.error) { console.error('Apps Script error:', data.error); showSyncWarning('Apps Script แจ้ง error: ' + data.error); renderApp(); return; }
             if (Array.isArray(data)) {
+                const badFormat = data.length > 0 && data.some(r => !/^\d{4}-\d{2}-\d{2}/.test(String(r.date)));
+                if (badFormat) {
+                    showSyncWarning('Script ที่เชื่อมอยู่ยังส่งข้อมูลแบบเก่า (คอลัมน์เพี้ยน) → ต้อง Deploy โค้ด v2 เป็น New version หรือตรวจ URL');
+                    renderApp();
+                    return;
+                }
+                showSyncWarning('');
                 const flags = getFlags();
                 const normalizedData = data.map(item => ({
                     ...item,
@@ -529,8 +536,21 @@
             }
         } catch (err) {
             console.error("ไม่สามารถเชื่อมต่อ Google Sheet ได้:", err);
+            showSyncWarning('เชื่อมต่อ Google Sheet ไม่ได้ (เช็ก URL / สิทธิ์ Anyone / อินเทอร์เน็ต)');
         }
         renderApp();
+    }
+
+    function showSyncWarning(msg) {
+        let el = document.getElementById('syncWarn');
+        if (!msg) { if (el) el.remove(); return; }
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'syncWarn';
+            el.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#dc2626;color:#fff;padding:10px 14px;font-size:13px;text-align:center;';
+            document.body.appendChild(el);
+        }
+        el.textContent = msg;
     }
 
     window.addEventListener('online', syncFromGoogleSheet);
