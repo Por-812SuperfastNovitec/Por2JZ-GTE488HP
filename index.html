@@ -458,23 +458,104 @@
         return (day === 0 || day === 6) || THAI_PUBLIC_HOLIDAYS.includes(norm);
     }
 
-    async function syncFromGoogleSheet() {
+    // ===== ระบบซิงค์ใหม่: คิวส่งข้อมูล + ตรวจผลตอบกลับจริง =====
+    const QUEUE_KEY = 'lantro_queue_v1';
+    const FLAGS_KEY = 'lantro_holiday_flags_v1';
+    let flushing = false;
+
+    function getQueue() { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; } }
+    function setQueue(q) { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); }
+    function getFlags() { try { return JSON.parse(localStorage.getItem(FLAGS_KEY) || '{}'); } catch (e) { return {}; } }
+
+    async function sendToSheet(payload) {
+        const res = await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+        });
+        const j = await res.json();
+        if (!j || j.status !== 'success') throw new Error((j && (j.message || j.error)) || 'Sheet ตอบกลับผิดปกติ');
+        return j;
+    }
+
+    // ส่งคิวที่ค้างอยู่ทีละรายการ — คืนค่า null ถ้าสำเร็จหมด, คืน Error ถ้าล้มเหลว
+    async function flushQueue() {
+        if (flushing) return new Error('กำลังส่งข้อมูลอยู่');
+        flushing = true;
         try {
-            const response = await fetch(GOOGLE_SCRIPT_URL);
+            let q = getQueue();
+            while (q.length) {
+                await sendToSheet(q[0]);
+                q.shift();
+                setQueue(q);
+            }
+            return null;
+        } catch (err) {
+            console.error('ส่งข้อมูลไป Google Sheet ไม่สำเร็จ:', err);
+            return err;
+        } finally {
+            flushing = false;
+        }
+    }
+
+    function queueOp(payload) {
+        try {
+            const q = getQueue();
+            q.push(payload);
+            setQueue(q);
+        } catch (e) {
+            return Promise.resolve(new Error('พื้นที่เก็บข้อมูลในเครื่องเต็ม (รูปใหญ่เกินไป?)'));
+        }
+        return flushQueue();
+    }
+
+    async function syncFromGoogleSheet() {
+        // 1) ส่งของที่ค้างก่อน  2) ถ้ายังส่งไม่หมด ห้ามเอาข้อมูล Sheet มาทับในเครื่อง (กันข้อมูลหาย)
+        const pendingErr = await flushQueue();
+        if (pendingErr || getQueue().length) { renderApp(); return; }
+        try {
+            const response = await fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now());
             const data = await response.json();
-            if (data && Array.isArray(data)) {
+            if (data && data.error) { console.error('Apps Script error:', data.error); renderApp(); return; }
+            if (Array.isArray(data)) {
+                const flags = getFlags();
                 const normalizedData = data.map(item => ({
                     ...item,
                     date: normalizeDate(item.date),
-                    compOffDate: normalizeDate(item.compOffDate) || '-'
+                    compOffDate: normalizeDate(item.compOffDate) || '-',
+                    isCompanyHoliday: flags[item.id] === false ? false : true
                 }));
                 localStorage.setItem('lantro_logs_v4', JSON.stringify(normalizedData));
-                renderApp();
             }
         } catch (err) {
             console.error("ไม่สามารถเชื่อมต่อ Google Sheet ได้:", err);
-            renderApp();
         }
+        renderApp();
+    }
+
+    window.addEventListener('online', syncFromGoogleSheet);
+
+    // ย่อรูปสลิปก่อนส่ง (กว้างสุด 1000px) เพื่อไม่ให้ไฟล์ใหญ่เกินไป
+    function fileToCompressedDataUrl(file, maxSize = 1000) {
+        return new Promise((resolve) => {
+            if (!file) return resolve('');
+            const reader = new FileReader();
+            reader.onerror = () => resolve('');
+            reader.onload = () => {
+                const img = new Image();
+                img.onerror = () => resolve('');
+                img.onload = () => {
+                    const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                    const c = document.createElement('canvas');
+                    c.width = Math.round(img.width * scale);
+                    c.height = Math.round(img.height * scale);
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    resolve(c.toDataURL('image/jpeg', 0.7));
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        });
     }
 
     function initGoogleMaps() {
@@ -556,6 +637,17 @@
         document.querySelectorAll('.out-toll-price, .in-toll-price').forEach(el => { totalToll += parseFloat(el.value) || 0; });
         const grandTotal = gasCost + totalToll + parkCost;
 
+        const outTolls = [...document.querySelectorAll('#outTollContainer .toll-item')].map(row => ({
+            name: row.querySelector('.out-toll-name').value.trim(),
+            price: parseFloat(row.querySelector('.out-toll-price').value) || 0
+        })).filter(t => t.name || t.price);
+        const inTolls = [...document.querySelectorAll('#inTollContainer .toll-item')].map(row => ({
+            name: row.querySelector('.in-toll-name').value.trim(),
+            price: parseFloat(row.querySelector('.in-toll-price').value) || 0
+        })).filter(t => t.name || t.price);
+
+        const parkImgBase64 = await fileToCompressedDataUrl(document.getElementById('parkImg')?.files?.[0]);
+
         const recordPayload = {
             id: editId ? Number(editId) : Date.now(),
             date, projectName, taskDetail, site, oneWay, roundDist, gasCost,
@@ -566,33 +658,36 @@
             isCompanyHoliday: true
         };
 
-        // บันทึกลง localStorage ทันทีเพื่อให้หน้าปฏิทินและตารางแสดงผลทันทีโดยไม่ต้องรอเน็ต
+        // 1) บันทึกในเครื่องทันที (แสดงผลได้เลยโดยไม่ต้องรอเน็ต)
         let logs = JSON.parse(localStorage.getItem('lantro_logs_v4') || '[]');
-        if (editId) {
-            const idx = logs.findIndex(r => r.id == editId);
-            if (idx > -1) logs[idx] = recordPayload;
-            else logs.push(recordPayload);
+        const idx = editId ? logs.findIndex(r => r.id == editId) : -1;
+        if (idx > -1) {
+            // ตอนแก้ไข ให้คงวันหยุดชดเชยเดิมไว้
+            recordPayload.compOffDate = logs[idx].compOffDate || '-';
+            recordPayload.compRemark = logs[idx].compRemark || '-';
+            logs[idx] = { ...logs[idx], ...recordPayload };
         } else {
             logs.push(recordPayload);
         }
         localStorage.setItem('lantro_logs_v4', JSON.stringify(logs));
         renderApp();
 
-        try {
-            await fetch(GOOGLE_SCRIPT_URL, {
-                method: 'POST',
-                body: JSON.stringify(recordPayload)
-            });
+        // 2) ส่งไป Google Sheet (เข้าคิว — ถ้าส่งไม่สำเร็จจะลองใหม่อัตโนมัติ ไม่หาย)
+        const sheetPayload = { action: 'save', ...recordPayload, outTolls, inTolls };
+        if (parkImgBase64) sheetPayload.parkImgBase64 = parkImgBase64;
+        if (idx > -1) { delete sheetPayload.compOffDate; delete sheetPayload.compRemark; }
+
+        const err = await queueOp(sheetPayload);
+        resetForm();
+        if (err) {
+            alert('บันทึกในเครื่องแล้ว แต่ส่งไป Google Sheet ไม่สำเร็จ\nสาเหตุ: ' + err.message + '\n(ข้อมูลอยู่ในคิว จะส่งซ้ำให้อัตโนมัติเมื่อเปิดแอปครั้งถัดไป)');
+        } else {
             alert('บันทึกข้อมูลสำเร็จและซิงค์ลง Google Sheet แล้ว!');
-            resetForm();
             syncFromGoogleSheet();
-        } catch (err) {
-            console.error(err);
-            alert('บันทึกในเครื่องแล้ว แต่ไม่สามารถส่งไป Google Sheet ได้ในขณะนี้');
         }
     }
 
-    function updateCompOff(id) {
+    async function updateCompOff(id) {
         let logs = JSON.parse(localStorage.getItem('lantro_logs_v4') || '[]');
         const target = logs.find(r => r.id == id);
         if (!target) return;
@@ -602,7 +697,8 @@
             target.compOffDate = normalizeDate(inputDate) || '-';
             localStorage.setItem('lantro_logs_v4', JSON.stringify(logs));
             renderCalendarContent();
-            alert('อัปเดตวันหยุดชดเชยเรียบร้อย!');
+            const err = await queueOp({ action: 'updateComp', id: target.id, compOffDate: target.compOffDate });
+            alert(err ? 'อัปเดตในเครื่องแล้ว แต่ยังส่งไป Sheet ไม่สำเร็จ (จะลองใหม่ให้อัตโนมัติ)' : 'อัปเดตวันหยุดชดเชยเรียบร้อย!');
         }
     }
 
@@ -613,6 +709,10 @@
 
         target.isCompanyHoliday = (target.isCompanyHoliday === false) ? true : false;
         localStorage.setItem('lantro_logs_v4', JSON.stringify(logs));
+        // เก็บสถานะนี้แยกไว้ เพราะ Sheet ไม่มีคอลัมน์นี้ (กันถูกรีเซ็ตทุกครั้งที่ซิงค์)
+        const flags = getFlags();
+        flags[target.id] = target.isCompanyHoliday;
+        localStorage.setItem(FLAGS_KEY, JSON.stringify(flags));
         renderCalendarContent();
     }
 
@@ -644,12 +744,14 @@
         calcTotal();
     }
 
-    function deleteRecord(id) {
+    async function deleteRecord(id) {
         if (confirm('คุณต้องการลบประวัติการออก Site รายการนี้ใช่หรือไม่?')) {
             let logs = JSON.parse(localStorage.getItem('lantro_logs_v4') || '[]');
-            logs = logs.filter(r => r.id !== id);
+            logs = logs.filter(r => r.id != id);
             localStorage.setItem('lantro_logs_v4', JSON.stringify(logs));
             renderApp();
+            const err = await queueOp({ action: 'delete', id: id });
+            if (err) alert('ลบในเครื่องแล้ว แต่ยังลบใน Google Sheet ไม่สำเร็จ (จะลองใหม่ให้อัตโนมัติ)');
         }
     }
 
