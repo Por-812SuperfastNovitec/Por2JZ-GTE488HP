@@ -69,15 +69,15 @@
         .btn-export, .btn-clear { border: none; padding: 12px 16px; border-radius: 6px; cursor: pointer; font-weight: bold; color: white; }
         .btn-export { background: #0284c7; width: 100%; margin-top: 10px; }
         .btn-clear { background: #64748b; width: 100%; }
-        
+
         .stats-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
         .stat-card { background: #f1f5f9; padding: 12px; border-radius: 8px; text-align: center; border: 1px solid #e2e8f0; flex: 1 1 calc(50% - 10px); min-width: 130px; }
         .stat-card .value { font-size: 15px; font-weight: bold; color: var(--primary); margin-top: 5px; word-break: break-all; }
         .stat-card .label { font-size: 11px; color: #64748b; font-weight: bold; }
-        
+
         .charts-grid { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; }
         .chart-box { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 12px; width: 100%; overflow: hidden; }
-        
+
         .filter-grid { display: flex; flex-direction: column; gap: 10px; margin-bottom: 15px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
         .table-responsive { width: 100%; overflow-x: auto; margin-top: 10px; border: 1px solid var(--border); border-radius: 6px; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; white-space: nowrap; }
@@ -90,19 +90,22 @@
         .calendar-day-head { font-weight: bold; padding: 8px; background: #e2e8f0; border-radius: 4px; font-size: 12px; }
         .calendar-day-head.sat { color: #2563eb; background: #dbeafe; }
         .calendar-day-head.sun { color: #dc2626; background: #fee2e2; }
-        
+
         .calendar-cell { min-height: 95px; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px; background: white; display: flex; flex-direction: column; align-items: flex-start; font-size: 11px; cursor: pointer; transition: background 0.2s; }
         .calendar-cell.weekend-sat { background: #f0fdf4; }
         .calendar-cell.weekend-sun { background: #fff5f5; }
         .calendar-cell.holiday-bg { background: #fef2f2; border: 1px dashed #ef4444; }
         .calendar-cell:hover { opacity: 0.85; }
-        
+
         .calendar-cell .day-number { font-weight: bold; font-size: 12px; margin-bottom: 4px; }
         .event-tag { width: 100%; padding: 4px 6px; border-radius: 4px; font-size: 10px; margin-bottom: 3px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
         .event-weekday { background: #dbeafe; color: #1e40af; border-left: 3px solid #2563eb; }
         .event-work { background: #fef3c7; color: #92400e; border-left: 3px solid #d97706; }
         .event-comp { background: #dcfce7; color: #166534; border-left: 3px solid #16a34a; }
-        
+        .event-excluded { background: #fee2e2; color: #b91c1c; border-left: 3px solid #dc2626; }
+
+        .excluded-badge { display: inline-flex; align-items: center; gap: 4px; background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; padding: 3px 8px; border-radius: 6px; font-weight: bold; font-size: 12px; }
+
         .legend-bar { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; margin-bottom: 12px; background: #f8fafc; padding: 8px 12px; border-radius: 6px; border: 1px solid #e2e8f0; }
         .legend-item { display: flex; align-items: center; gap: 6px; }
         .legend-dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
@@ -160,7 +163,7 @@
                     <h2 id="formHeader">บันทึกการออก Site & เบิกค่าเดินทาง (Lantro Thailand)</h2>
                     <form id="claimForm" class="form-grid">
                         <input type="hidden" id="editRecordId" value="">
-                        
+
                         <div class="form-group">
                             <label>วันที่ออก Site</label>
                             <input type="date" id="visitDate" required>
@@ -240,10 +243,10 @@
             <div id="tab-calendar" class="tab-page">
                 <div class="card">
                     <h2> ปฏิทินการออก Site ทุกวัน & สรุปสิทธิ์วันหยุดชดเชย</h2>
-                    
+
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:15px;">
                         <p style="font-size: 13px; color: #64748b; margin:0;">
-                            แสดงรายการออก Site <b>ทุกวัน</b> (วันธรรมดาสีฟ้า / วันหยุดสีเหลืองทอง) และคำนวณสิทธิ์วันหยุดชดเชย
+                            กติกา: วันอาทิตย์/นักขัตฤกษ์ ได้สิทธิ์ชดเชยทุกกรณี | วันเสาร์ทำได้ 2 วัน/เดือน หากเกิน 2 วันจะได้สิทธิ์ชดเชย
                         </p>
                         <div style="display:flex; gap:10px; align-items:center;">
                             <button onclick="syncFromGoogleSheet()" style="background:#0284c7; color:white; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:12px; font-weight:bold;">🔄 ซิงค์ข้อมูลสด</button>
@@ -257,6 +260,7 @@
                     <div class="legend-bar">
                         <div class="legend-item"><span class="legend-dot" style="background:#2563eb;"></span> ออก Site วันธรรมดา</div>
                         <div class="legend-item"><span class="legend-dot" style="background:#d97706;"></span> ออก Site วันหยุด (ได้สิทธิ์ชดเชย)</div>
+                        <div class="legend-item"><span class="legend-dot" style="background:#dc2626;"></span> ❌ ไม่คิดสิทธิ์ชดเชย</div>
                         <div class="legend-item"><span class="legend-dot" style="background:#16a34a;"></span> วันหยุดชดเชย</div>
                     </div>
 
@@ -277,7 +281,7 @@
                     </div>
 
                     <h3 style="margin-top:20px; font-size:1rem;"> รายการปฏิบัติงานวันหยุด & กำหนดวันหยุดชดเชย</h3>
-                    
+
                     <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; background:#f8fafc; padding:10px; border-radius:8px; border:1px solid #e2e8f0;">
                         <div style="flex:1; min-width:180px;">
                             <label style="font-size:11px; margin-bottom:2px;">🔍 ค้นหาตามโครงการ:</label>
@@ -397,6 +401,7 @@
     const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyL2yUvmXdgDpBItp0qkmZRplozAPLOtLjSAzJMsaq6ZIl53MCXN9g4h4_D4gZGncB_9g/exec';
     const LANTRO_LOCATION = "Lantro (Thailand) Co., Ltd";
     const RATE_PER_KM = 4;
+    const MAX_FREE_SATURDAYS_PER_MONTH = 2;
     let tollCounter = 0;
     let siteChartInstance = null;
     let costChartInstance = null;
@@ -416,11 +421,10 @@
     window.onload = function() {
         addTollRow('out');
         addTollRow('in');
-        renderApp(); // แสดงข้อมูลเดิมในเครื่องก่อนทันที
-        syncFromGoogleSheet(); // แล้วดึงข้อมูลล่าสุดจาก Google Sheet มาทับ
+        renderApp();
+        syncFromGoogleSheet();
     };
 
-    // ฟังก์ชันแปลงวันที่ให้เป็น YYYY-MM-DD เสมอ ป้องกันรูปแบบวันที่ไม่ตรงกัน
     function normalizeDate(val) {
         if (!val || val === '-') return '';
         const str = String(val).trim();
@@ -449,16 +453,65 @@
         if (tabId === 'tab-history') updateDashboard();
     }
 
+    function getDayOfWeek(dateStr) {
+        const norm = normalizeDate(dateStr);
+        if (!norm) return -1;
+        const parts = norm.split('-');
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return isNaN(d.getTime()) ? -1 : d.getDay();
+    }
+
     function isHolidayOrWeekend(dateStr) {
         const norm = normalizeDate(dateStr);
         if (!norm) return false;
-        const parts = norm.split('-');
-        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        const day = d.getDay();
+        const day = getDayOfWeek(norm);
         return (day === 0 || day === 6) || THAI_PUBLIC_HOLIDAYS.includes(norm);
     }
 
-    // ===== ระบบซิงค์ใหม่: คิวส่งข้อมูล + ตรวจผลตอบกลับจริง =====
+    function computeCompEligibilityMap(logs) {
+        const result = {};
+        const sorted = [...logs].sort((a, b) => normalizeDate(a.date).localeCompare(normalizeDate(b.date)) || Number(a.id) - Number(b.id));
+        const satDatesByMonth = {};
+
+        sorted.forEach(r => {
+            const dStr = normalizeDate(r.date);
+            const dow = getDayOfWeek(dStr);
+            const isPublicHoliday = THAI_PUBLIC_HOLIDAYS.includes(dStr);
+            const manualOff = (r.isCompanyHoliday === false);
+
+            if (!isHolidayOrWeekend(dStr)) {
+                result[r.id] = { eligible: false, reason: 'วันธรรมดา', dayType: 'weekday' };
+                return;
+            }
+
+            if (dow === 6 && !isPublicHoliday) {
+                const ym = dStr.slice(0, 7);
+                if (!satDatesByMonth[ym]) satDatesByMonth[ym] = new Set();
+                satDatesByMonth[ym].add(dStr);
+                const satOrder = [...satDatesByMonth[ym]].indexOf(dStr) + 1;
+
+                if (manualOff) {
+                    result[r.id] = { eligible: false, reason: '❌ ไม่คิดชดเชย', dayType: 'sat' };
+                } else if (satOrder <= MAX_FREE_SATURDAYS_PER_MONTH) {
+                    result[r.id] = { eligible: false, reason: `❌ ไม่คิดชดเชย (เสาร์ที่ ${satOrder}/2 ของเดือน)`, dayType: 'sat' };
+                } else {
+                    result[r.id] = { eligible: true, reason: `ได้สิทธิ์ชดเชย (เสาร์เกิน 2 วัน: ลำดับที่ ${satOrder})`, dayType: 'sat' };
+                }
+                return;
+            }
+
+            const label = isPublicHoliday ? 'นักขัตฤกษ์' : 'วันอาทิตย์';
+            if (manualOff) {
+                result[r.id] = { eligible: false, reason: `❌ ไม่คิดชดเชย (${label})`, dayType: 'sun' };
+            } else {
+                result[r.id] = { eligible: true, reason: `ได้สิทธิ์ชดเชย (${label})`, dayType: 'sun' };
+            }
+        });
+
+        return result;
+    }
+
+    // ===== ระบบซิงค์: คิวส่งข้อมูล + ตรวจผลตอบกลับจริง =====
     const QUEUE_KEY = 'lantro_queue_v1';
     const FLAGS_KEY = 'lantro_holiday_flags_v1';
     let flushing = false;
@@ -478,7 +531,6 @@
         return j;
     }
 
-    // ส่งคิวที่ค้างอยู่ทีละรายการ — คืนค่า null ถ้าสำเร็จหมด, คืน Error ถ้าล้มเหลว
     async function flushQueue() {
         if (flushing) return new Error('กำลังส่งข้อมูลอยู่');
         flushing = true;
@@ -510,7 +562,6 @@
     }
 
     async function syncFromGoogleSheet() {
-        // 1) ส่งของที่ค้างก่อน  2) ถ้ายังส่งไม่หมด ห้ามเอาข้อมูล Sheet มาทับในเครื่อง (กันข้อมูลหาย)
         const pendingErr = await flushQueue();
         if (pendingErr || getQueue().length) { renderApp(); return; }
         try {
@@ -534,12 +585,16 @@
                     showSyncWarning('');
                 }
                 const flags = getFlags();
-                const normalizedData = goodRows.map(item => ({
-                    ...item,
-                    date: normalizeDate(item.date),
-                    compOffDate: normalizeDate(item.compOffDate) || '-',
-                    isCompanyHoliday: flags[item.id] === false ? false : true
-                }));
+                const normalizedData = goodRows.map(item => {
+                    const sheetSaysNoComp = String(item.compRemark || '').indexOf('NO_COMP') !== -1 || item.isCompanyHoliday === false;
+                    const resolvedHoliday = (flags[item.id] !== undefined) ? flags[item.id] : !sheetSaysNoComp;
+                    return {
+                        ...item,
+                        date: normalizeDate(item.date),
+                        compOffDate: normalizeDate(item.compOffDate) || '-',
+                        isCompanyHoliday: resolvedHoliday
+                    };
+                });
                 localStorage.setItem('lantro_logs_v4', JSON.stringify(normalizedData));
             }
         } catch (err) {
@@ -563,7 +618,6 @@
 
     window.addEventListener('online', syncFromGoogleSheet);
 
-    // ย่อรูปสลิปก่อนส่ง (กว้างสุด 1000px) เพื่อไม่ให้ไฟล์ใหญ่เกินไป
     function fileToCompressedDataUrl(file, maxSize = 1000) {
         return new Promise((resolve) => {
             if (!file) return resolve('');
@@ -660,7 +714,7 @@
         const roundDist = oneWay * 2;
         const gasCost = roundDist * RATE_PER_KM;
         const parkCost = parseFloat(document.getElementById('parkCost').value) || 0;
-        
+
         let totalToll = 0;
         document.querySelectorAll('.out-toll-price, .in-toll-price').forEach(el => { totalToll += parseFloat(el.value) || 0; });
         const grandTotal = gasCost + totalToll + parkCost;
@@ -686,12 +740,12 @@
             isCompanyHoliday: true
         };
 
-        // 1) บันทึกในเครื่องทันที (แสดงผลได้เลยโดยไม่ต้องรอเน็ต)
         let logs = JSON.parse(localStorage.getItem('lantro_logs_v4') || '[]');
         const idx = editId ? logs.findIndex(r => r.id == editId) : -1;
         if (idx > -1) {
             recordPayload.compOffDate = logs[idx].compOffDate || '-';
             recordPayload.compRemark = logs[idx].compRemark || '-';
+            recordPayload.isCompanyHoliday = logs[idx].isCompanyHoliday !== false;
             logs[idx] = { ...logs[idx], ...recordPayload };
         } else {
             logs.push(recordPayload);
@@ -699,7 +753,6 @@
         localStorage.setItem('lantro_logs_v4', JSON.stringify(logs));
         renderApp();
 
-        // 2) ส่งไป Google Sheet (เข้าคิว — ถ้าส่งไม่สำเร็จจะลองใหม่อัตโนมัติ ไม่หาย)
         const sheetPayload = { action: 'save', ...recordPayload, outTolls, inTolls };
         if (parkImgBase64) sheetPayload.parkImgBase64 = parkImgBase64;
         if (idx > -1) { delete sheetPayload.compOffDate; delete sheetPayload.compRemark; }
@@ -729,17 +782,33 @@
         }
     }
 
-    function toggleCompanyHoliday(id) {
+    async function toggleCompanyHoliday(id) {
         let logs = JSON.parse(localStorage.getItem('lantro_logs_v4') || '[]');
         const target = logs.find(r => r.id == id);
         if (!target) return;
 
-        target.isCompanyHoliday = (target.isCompanyHoliday === false) ? true : false;
+        const nextHoliday = (target.isCompanyHoliday === false) ? true : false;
+        target.isCompanyHoliday = nextHoliday;
+        target.compRemark = nextHoliday ? '-' : 'NO_COMP';
+        if (!nextHoliday) {
+            target.compOffDate = '-';
+        }
         localStorage.setItem('lantro_logs_v4', JSON.stringify(logs));
+
         const flags = getFlags();
-        flags[target.id] = target.isCompanyHoliday;
+        flags[target.id] = nextHoliday;
         localStorage.setItem(FLAGS_KEY, JSON.stringify(flags));
         renderCalendarContent();
+
+        const err = await queueOp({
+            action: 'updateComp',
+            id: target.id,
+            compOffDate: target.compOffDate || '-',
+            compRemark: target.compRemark
+        });
+        if (err) {
+            alert('อัปเดตในเครื่องแล้ว แต่ส่งไป Google Sheet ไม่สำเร็จ\nสาเหตุ: ' + err.message);
+        }
     }
 
     function editRecord(id) {
@@ -837,6 +906,7 @@
 
     function renderCalendarContent() {
         let logs = JSON.parse(localStorage.getItem('lantro_logs_v4') || '[]');
+        const eligMap = computeCompEligibilityMap(logs);
         const viewMode = parseInt(document.getElementById('calendarViewMode').value) || 1;
         const wrapper = document.getElementById('calendarContainerWrapper');
         wrapper.innerHTML = '';
@@ -844,7 +914,7 @@
         const year = activeCalendarDate.getFullYear();
         const month = activeCalendarDate.getMonth();
         const monthNames = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
-        
+
         if (viewMode === 1) {
             document.getElementById('calendarMonthYear').innerText = `${monthNames[month]} ${year + 543}`;
         } else {
@@ -891,13 +961,23 @@
                 logs.forEach(r => {
                     const logDate = normalizeDate(r.date);
                     const compDate = normalizeDate(r.compOffDate);
+                    const info = eligMap[r.id] || { eligible: false, reason: '' };
 
                     if (logDate === dateStr) {
                         const isHoli = isHolidayOrWeekend(dateStr);
-                        const tagClass = isHoli ? 'event-work' : 'event-weekday';
-                        cellHtml += `<div class="event-tag ${tagClass}" title="ออก Site: ${r.projectName} (${r.site})">${r.projectName}</div>`;
-                        
-                        if (compDate && isHoli && r.isCompanyHoliday !== false) {
+                        let tagClass = 'event-weekday';
+                        let prefix = '';
+                        if (isHoli) {
+                            if (info.eligible) {
+                                tagClass = 'event-work';
+                            } else {
+                                tagClass = 'event-excluded';
+                                prefix = '❌ ';
+                            }
+                        }
+                        cellHtml += `<div class="event-tag ${tagClass}" title="ออก Site: ${r.projectName} (${info.reason})">${prefix}${r.projectName}</div>`;
+
+                        if (compDate && info.eligible) {
                             cellHtml += `<div class="event-tag" style="background:#e0e7ff; color:#3730a3; font-size:9px;">🏖️ ชดเชย: ${compDate}</div>`;
                         }
                     }
@@ -915,17 +995,15 @@
 
         const tbody = document.querySelector('#compOffTable tbody');
         tbody.innerHTML = '';
-        
+
         const filterProj = document.getElementById('filterCompProject').value.toLowerCase().trim();
         const filterStatus = document.getElementById('filterCompStatus').value;
 
         const holidayLogs = logs.filter(r => isHolidayOrWeekend(r.date));
 
-        let totalWork = holidayLogs.filter(r => r.isCompanyHoliday !== false).length;
-        let totalUsed = holidayLogs.filter(r => {
-            const c = normalizeDate(r.compOffDate);
-            return r.isCompanyHoliday !== false && c !== '';
-        }).length;
+        const eligibleLogs = holidayLogs.filter(r => eligMap[r.id] && eligMap[r.id].eligible);
+        const totalWork = eligibleLogs.length;
+        const totalUsed = eligibleLogs.filter(r => normalizeDate(r.compOffDate) !== '').length;
 
         const filteredHolidayLogs = holidayLogs.filter(r => {
             const matchProj = filterProj ? (r.projectName || '').toLowerCase().includes(filterProj) : true;
@@ -942,17 +1020,18 @@
             filteredHolidayLogs.forEach(r => {
                 const rDate = normalizeDate(r.date);
                 const cDate = normalizeDate(r.compOffDate);
-                const isCompHoli = (r.isCompanyHoliday !== false);
+                const info = eligMap[r.id] || { eligible: false, reason: '❌ ไม่คิดชดเชย' };
+                const isEligible = info.eligible;
                 const hasComp = cDate !== '';
-                
-                const toggleBtn = isCompHoli ? 
-                    `<button style="background:#16a34a; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;" onclick="toggleCompanyHoliday(${r.id})">✅ บริษัทหยุด</button>` : 
-                    `<button style="background:#64748b; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;" onclick="toggleCompanyHoliday(${r.id})">❌ ไม่หยุด</button>`;
 
-                const compDateText = isCompHoli ? (hasComp ? 
-                    `<span style="background:#dcfce7; color:#166534; padding:4px 8px; border-radius:4px; font-weight:bold;"> วันที่ ${cDate}</span>` : 
-                    `<span style="color:#d97706; font-weight:bold;">⏳ ยังไม่ระบุ</span>`) : 
-                    `<span style="color:#94a3b8; font-style:italic;">ไม่คิดสิทธิ์ชดเชย</span>`;
+                const toggleBtn = isEligible ?
+                    `<button style="background:#16a34a; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;" onclick="toggleCompanyHoliday(${r.id})">✅ นับสิทธิ์ชดเชย</button>` :
+                    `<button style="background:#dc2626; color:white; border:none; padding:4px 8px; border-radius:4px; font-size:11px; cursor:pointer;" onclick="toggleCompanyHoliday(${r.id})">❌ กดนับสิทธิ์</button>`;
+
+                const compDateText = isEligible ? (hasComp ?
+                    `<span style="background:#dcfce7; color:#166534; padding:4px 8px; border-radius:4px; font-weight:bold;"> วันที่ ${cDate}</span>` :
+                    `<span style="color:#d97706; font-weight:bold;">⏳ ยังไม่ระบุ</span>`) :
+                    `<span class="excluded-badge">${info.reason}</span>`;
 
                 tbody.innerHTML += `<tr>
                     <td><b>${rDate}</b> ${THAI_PUBLIC_HOLIDAYS.includes(rDate) ? '<span style="color:#dc2626; font-size:11px;">(นักขัตฯ)</span>' : ''}</td>
@@ -960,7 +1039,7 @@
                     <td>${toggleBtn}</td>
                     <td>${compDateText}</td>
                     <td>
-                        ${isCompHoli ? `<button class="btn-edit" style="padding:4px 8px; font-size:11px;" onclick="updateCompOff(${r.id})">✏️ ระบุวันหยุด</button>` : '-'}
+                        ${isEligible ? `<button class="btn-edit" style="padding:4px 8px; font-size:11px;" onclick="updateCompOff(${r.id})">✏️ ระบุวันหยุด</button>` : '<span style="color:#dc2626; font-weight:bold;">✕</span>'}
                     </td>
                 </tr>`;
             });
@@ -973,12 +1052,13 @@
 
     function openDayModal(dateStr) {
         let logs = JSON.parse(localStorage.getItem('lantro_logs_v4') || '[]');
+        const eligMap = computeCompEligibilityMap(logs);
         const dayRecords = logs.filter(r => normalizeDate(r.date) === dateStr);
         const compRecords = logs.filter(r => normalizeDate(r.compOffDate) === dateStr);
-        
+
         document.getElementById('modalDateTitle').innerText = ` รายละเอียดวันที่ ${dateStr}`;
         const contentDiv = document.getElementById('modalDayContent');
-        
+
         if (dayRecords.length === 0 && compRecords.length === 0) {
             contentDiv.innerHTML = `<p style="color:#64748b;">ไม่มีประวัติการปฏิบัติงานหรือวันหยุดในวันนี้</p>`;
         } else {
@@ -986,13 +1066,16 @@
             dayRecords.forEach((r) => {
                 const isHoli = isHolidayOrWeekend(r.date);
                 const cDate = normalizeDate(r.compOffDate);
+                const info = eligMap[r.id] || { eligible: false, reason: '' };
                 let compOffLine = '';
-                if (isHoli && r.isCompanyHoliday !== false) {
-                    compOffLine = `- วันหยุดชดเชยที่เลือก: <b>${cDate || 'ยังไม่ระบุ'}</b><br>`;
+                if (isHoli) {
+                    compOffLine = info.eligible
+                        ? `- สถานะสิทธิ์: <b style="color:#166534;">${info.reason}</b> | วันหยุดชดเชย: <b>${cDate || 'ยังไม่ระบุ'}</b><br>`
+                        : `- สถานะสิทธิ์: <b style="color:#dc2626;">${info.reason}</b><br>`;
                 }
 
-                const boxBg = isHoli ? '#fef3c7' : '#eff6ff';
-                const boxBorder = isHoli ? '#fde68a' : '#bfdbfe';
+                const boxBg = isHoli ? (info.eligible ? '#fef3c7' : '#fef2f2') : '#eff6ff';
+                const boxBorder = isHoli ? (info.eligible ? '#fde68a' : '#fecaca') : '#bfdbfe';
 
                 html += `<div style="background:${boxBg}; padding:10px; border-radius:6px; margin-bottom:8px; border:1px solid ${boxBorder};">
                     <b> ออก Site (${isHoli ? 'วันหยุด' : 'วันธรรมดา'}): ${r.projectName}</b><br>
@@ -1118,27 +1201,3 @@
 </script>
 </body>
 </html>
-```[cite: 2]
-
-### วิธีนำไปใช้ต่อ (GitHub และ Google Apps Script)
-
-<Steps>
-  <Step subtitle="1 นาที" title="บันทึกโค้ดด้านบนเป็นไฟล์ HTML">
-    คัดลอกโค้ด HTML ด้านบนไปวางทับไฟล์ `index.html` ในเครื่องของคุณ แล้วกด **Save** (เข้ารหัสแบบ UTF-8)[cite: 2]
-    *Verification:* เปิดไฟล์ด้วย Browser ได้ตามปกติและค่า `GOOGLE_SCRIPT_URL` ชี้ไปที่ URL ที่ลงท้ายด้วย `/exec` ตัวใหม่แล้ว
-  </Step>
-  <Step subtitle="2 นาที" title="อัปโหลดขึ้น GitHub">
-    เปิดหน้า Repository บน GitHub คลิก **Add file > Upload files** ลากไฟล์ `index.html` ที่อัปเดตแล้วไปวางทับไฟล์เดิม แล้วกด **Commit changes** (ถ้าใช้ GitHub Pages ให้รอ 1-2 นาทีเพื่อให้เว็บอัปเดต)
-    *Verification:* เปิดหน้าเว็บจากลิงก์ GitHub Pages แล้วกด **Ctrl+F5** เพื่อล้าง Cache ของหน้าเว็บ
-  </Step>
-  <Step subtitle="2 นาที" title="ยืนยันการ Deploy ใน Google Apps Script">
-    ในหน้า Google Apps Script ที่ผูกกับ Google Sheet ให้แน่ใจว่าวางโค้ดจาก `googlesheet.txt` แล้วกด **Deploy > Manage deployments > Edit > New version > Deploy** (ตั้งค่า Execute as: **Me**, Who has access: **Anyone**) จากนั้นลองกดปุ่ม **🔄 ซิงค์ข้อมูลสด** บนหน้าเว็บ[cite: 1, 2, 3]
-    *Verification:* แถบแจ้งเตือนสีแดงด้านบนหายไปและข้อมูลจาก Google Sheet แสดงผลบนปฏิทินและตาราง[cite: 1, 2]
-  </Step>
-</Steps>
-
-<ElicitationsGroup message="ต้องการให้ช่วยตรวจจุดไหนต่อครับ:">
-  <Elicitation label="อัปโหลด GitHub แล้วหน้าไม่เปลี่ยน" query="ผมอัปโหลดไฟล์ขึ้น GitHub แล้วแต่หน้าเว็บยังแสดงผลเหมือนเดิม ต้องเช็กตรงไหนครับ"/>
-  <Elicitation label="ยังขึ้นแถบแจ้งเตือนสีแดง" query="ผมอัปเดต URL และ Deploy New version แล้ว แต่หน้าเว็บยังขึ้นแถบแจ้งเตือนสีแดงอยู่ครับ"/>
-  <Elicitation label="อยากได้ไฟล์ .html ดาวน์โหลดตรง" query="สร้างเป็นไฟล์ index.html ให้ดาวน์โหลดหรือคัดลอกแยกส่วนเฉพาะจุดที่แก้ให้หน่อยครับ"/>
-</ElicitationsGroup>
